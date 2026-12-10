@@ -121,3 +121,108 @@ TypeError: '<' not supported between instances of 'str' and 'int'
 Хамралт өндөр (Line 94.9%, Branch 93.3%) гарсан нь зөвхөн эдгээр мөр, салаа АЖИЛЛАСАН гэсэн үг; үр дүн нь
 спецификацитай таарч буй эсэхийг шалгасан гэсэн үг биш. Хамралт нь тестийн оролт хэр өргөн тархсаныг хэмждэг болохоос
 assertion хэр чанартайг хэмждэггүй. Дээр нь 53, 55-р мөр (тэтгэлгийн 70 ба 50 хувийн салаа) огт ажиллаагүй үлдсэн.
+
+## Хэсэг B: Hypothesis — шинж чанарт суурилсан тест
+
+`tests_hypothesis/test_properties.py` — 16 тест функц (15 шинж чанар + хоосон жагсаалтын 1 энгийн тест),
+талбараар параметрчилснаар pytest 24 тест цуглуулна. Шинж бүр `calc.py`-гийн толгойн спецификациас гарсан.
+
+| № | Тест | Төрөл | Функц |
+|---|---|---|---|
+| 1 | `test_letter_grade_in_valid_set` | гаралтын олонлог | `letter_grade` |
+| 2 | `test_letter_grade_out_of_range_raises` | алдааны гэрээ | `letter_grade` |
+| 3 | `test_letter_grade_monotone` | монотон | `letter_grade` |
+| 4 | `test_gpa_in_range` | муж/инвариант | `gpa` |
+| 5 | `test_gpa_permutation_invariant` | метаморф | `gpa` |
+| 6 | `test_gpa_duplicated_list_same` | метаморф | `gpa` |
+| 7 | `test_gpa_with_invalid_score_raises` (+ `test_gpa_empty_raises`) | алдааны гэрээ | `gpa` |
+| 8 | `test_scholarship_in_valid_set` | гаралтын олонлог | `scholarship` |
+| 9 | `test_scholarship_violation_gives_zero` | инвариант | `scholarship` |
+| 10 | `test_scholarship_monotone` | монотон | `scholarship` |
+| 11 | `test_scholarship_invalid_gpa_raises` | алдааны гэрээ | `scholarship` |
+| 12 | `test_scholarship_negative_credits_raises` | алдааны гэрээ | `scholarship` |
+| 13 | `test_total_score_valid_in_range` | муж/инвариант | `total_score` |
+| 14 | `test_total_score_below_range_raises[att, lab, quiz1, quiz2, exam]` | алдааны гэрээ (доод тал) | `total_score` |
+| 15 | `test_total_score_above_range_raises[att, lab, quiz1, quiz2, exam]` | алдааны гэрээ (дээд тал) | `total_score` |
+
+Ашигласан 5 өөр төрөл: гаралтын олонлог, алдааны гэрээ, монотон, муж/инвариант, метаморф.
+
+`total_score`-ийн алдааны гэрээг талбар бүрд тусад нь шалгасан (14, 15): таван талбарыг бүгдийг СПЕКИЙН мужид
+үүсгээд, параметрээр сонгосон НЭГ талбарыг спекийн доод хилээс 1..1000-аар доош (14) эсвэл дээд хилээс 1..1000-аар
+дээш (15) гаргана. Ингэснээр «бусад нь хүчинтэй» нөхцөл үргэлж биелнэ.
+
+### Улаан гаралт — олдсон алдаа
+
+```
+pytest tests_hypothesis 2>&1 | tee results/hypothesis-bug.txt
+```
+
+Үр дүн: `1 failed, 23 passed`. Унасан тест: `test_total_score_above_range_raises[lab]`. Сөрөг жишээ
+(`results/hypothesis-bug.txt`-ээс хуулсан):
+
+```
+E       Failed: total_score(att=0, lab=41, quiz1=0, quiz2=0, exam=0) нь ValueError өгөөгүй, 41 буцаасан
+E       Failing test case: test_total_score_above_range_raises(
+E           # The test always failed when commented parts were varied together.
+E           field='lab',
+E           excess=1,
+E           att=0,  # or any other generated value
+E           lab=0,  # or any other generated value
+E           quiz1=0,  # or any other generated value
+E           quiz2=0,  # or any other generated value
+E           exam=0,  # or any other generated value
+E       )
+```
+
+`field='lab'`, `excess=1` гэдэг нь лабын оноо = спекийн дээд хил 40 + 1 = 41 гэсэн үг (тестийн `lab=0` нь
+дарж бичигдэхээс өмнөх хүчинтэй утга). Бодит дуудлага нь эхний мөрөнд хэвлэгдсэн:
+`total_score(att=0, lab=41, quiz1=0, quiz2=0, exam=0)`.
+
+**Спецификацитай харьцуулбал:**
+
+| | Спецификаци | `calc.py`-гийн бодит зан төлөв |
+|---|---|---|
+| `total_score(0, 41, 0, 0, 0)` | лаб 0-40, гадуур бол `ValueError` | 41 буцаана |
+
+Shrinking нь сөрөг жишээг хамгийн жижиг хэлбэрт оруулсан: бусад дөрвөн талбар 0, лаб нь хилээс яг нэгээр хэтэрсэн 41.
+Сөрөг жишээг гараар өргөтгөж шалгахад (`python -c "import calc; ..."`): `lab=40` → 40, `lab=41` → 41, `lab=50` → 50,
+`lab=51` → `ValueError`. Өөрөөр хэлбэл код лабын дээд хилийг 40 биш 50 гэж шалгаж байна (41-50 хүлээн авагддаг).
+Үр дагавар нь «буцаах утга ҮРГЭЛЖ 0-100» гэсэн спекийг ч зөрчинө: `total_score(10, 50, 10, 10, 30)` → 110.
+
+Бусад 23 тест (доод талын 5 талбар, дээд талын `att`, `quiz1`, `quiz2`, `exam` орно) ногоон.
+
+### Сөрөг жишээг тогтоосон нь
+
+Олдсон жишээ зөвхөн `.hypothesis/` (gitignore-д) хавтсанд хадгалагддаг тул `test_total_score_above_range_raises`-д
+
+```python
+@example(excess=1, att=0, lab=0, quiz1=0, quiz2=0, exam=0)  # field="lab" үед lab=40+1=41
+```
+
+нэмж, `lab` параметрийг `pytest.mark.xfail(strict=True, reason="calc.total_score лаб 41-50-г хүлээн авдаг ...")`-аар
+тэмдэглэсэн (`pytest.param("lab", marks=LAB_BUG)`). Ингэснээр clone дээр санамсаргүй үүсгэлтээс үл хамааран жишээ
+эхэлж ажиллана; алдаа засагдвал XPASS(strict) болж тест улаан гарна. `calc.py`-г засаагүй.
+
+### Хамралт
+
+```
+pytest tests_hypothesis --cov=calc --cov-branch --cov-report=term-missing \
+  --cov-report=json:results/cov-hypothesis.json 2>&1 | tee results/pytest-hypothesis.txt
+python covpct.py results/cov-hypothesis.json
+```
+
+| Хэмжүүр | Утга | Нотолгоо |
+|---|---|---|
+| Тест | 24 (23 passed, 1 xfailed) | `results/pytest-hypothesis.txt` |
+| Line % | 39/39 = 100.0% | `results/cov-hypothesis.json` |
+| Branch % | 30/30 = 100.0% | `results/cov-hypothesis.json` |
+
+```
+$ python covpct.py results/cov-hypothesis.json
+results/cov-hypothesis.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%
+```
+
+Ажиглалт: алдааг олсон нь хамралт биш, ШИНЖ ЧАНАР (спекээс гарсан oracle) ба оролтын муж юм. Pynguin 94.9%/93.3%
+хамралттайгаар алдааг олоогүй; Hypothesis-ийн хувьд ч зөвхөн спекийн мужид үүсгэсэн 13-р шинж (0-100 муж) ногоон
+хэвээр — лабыг 0-40-д үүсгэж байгаа цагт 41-50 муж хэзээ ч шалгагдахгүй. Алдаа нь зөвхөн нэг талбарыг спекээс
+гадуур гаргасан 15-р шинжид л илэрсэн. Шинж ногоон байгаа нь алдаагүйн баталгаа биш.

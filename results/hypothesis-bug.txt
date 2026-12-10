@@ -1,0 +1,55 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/anka/Codes/Automation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.36, platformdirs-4.14.10, cov-7.1.0
+collected 24 items
+
+tests_hypothesis/test_properties.py ....................F...             [100%]
+
+=================================== FAILURES ===================================
+___________________ test_total_score_above_range_raises[lab] ___________________
+
+field = 'lab'
+
+    @pytest.mark.parametrize("field", FIELDS)
+>   @settings(max_examples=300)
+                   ^^^^^^^^
+
+tests_hypothesis/test_properties.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests_hypothesis/test_properties.py:171: in test_total_score_above_range_raises
+    assert_total_score_rejects(args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = {'att': 0, 'exam': 0, 'lab': 41, 'quiz1': 0, ...}
+
+    def assert_total_score_rejects(args):
+        """total_score(**args) нь ValueError өгөх ёстой; өгөхгүй бол бодит дуудлагыг хэвлэнэ."""
+        try:
+            result = calc.total_score(**args)
+        except ValueError:
+            return
+        call = ", ".join(f"{k}={v}" for k, v in args.items())
+>       pytest.fail(f"total_score({call}) нь ValueError өгөөгүй, {result} буцаасан")
+E       Failed: total_score(att=0, lab=41, quiz1=0, quiz2=0, exam=0) нь ValueError өгөөгүй, 41 буцаасан
+E       Failing test case: test_total_score_above_range_raises(
+E           # The test always failed when commented parts were varied together.
+E           field='lab',
+E           excess=1,
+E           att=0,  # or any other generated value
+E           lab=0,  # or any other generated value
+E           quiz1=0,  # or any other generated value
+E           quiz2=0,  # or any other generated value
+E           exam=0,  # or any other generated value
+E       )
+E       Explanation:
+E           These lines were always and only run by failing test cases:
+E               /home/anka/Codes/Automation/calc.py:64
+
+tests_hypothesis/test_properties.py:48: Failed
+================================== Hypothesis ==================================
+`git apply .hypothesis/patches/2026-12-10--b91d964f.patch` to add failing test cases to your code.
+=========================== short test summary info ============================
+FAILED tests_hypothesis/test_properties.py::test_total_score_above_range_raises[lab]
+========================= 1 failed, 23 passed in 3.27s =========================
