@@ -6,8 +6,14 @@
 ## Орчин
 
 ```
-$ python --version
+$ python3 --version
 Python 3.14.4
+$ pip freeze | grep -iE "pynguin|hypothesis|pytest|mutmut"
+hypothesis==6.170.36
+mutmut==3.10.0
+pynguin==0.48.0
+pytest==8.4.2
+pytest-cov==7.1.0
 ```
 
 ## Хэсэг A: Pynguin — хайлтад суурилсан үүсгэлт
@@ -75,7 +81,7 @@ def test_16():
 ```
 
 **Assertion-ууд юуг шалгаж байна вэ?** Хоёрхон төрөл байна: (1) үүсгэх үед функц буцаасан утгыг тэр чигээр нь
-тэмдэглэсэн `assert var == <ажиглагдсан утга>`, (2) `ValueError` гарсан дуудлагыг `pytest.raises(ValueError)`-д
+тэмдэглэсэн `assert var_0 == 100` маягийн шалгалт, (2) `ValueError` гарсан дуудлагыг `pytest.raises(ValueError)`-д
 ороосон. Аль аль нь спецификациас гараагүй, кодын ОДООГИЙН зан төлөвийг буулгасан regression assertion юм.
 Иймээс код өөрчлөгдвөл тест унана, харин код анхнаасаа буруу байсан эсэхийг хэлж чадахгүй.
 

@@ -27,3 +27,7 @@ pynguin-report/
 .vscode/
 .idea/
 .DS_Store
+
+# Багшийн материал
+*.docx
+starter.zip
