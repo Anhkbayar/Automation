@@ -1,0 +1,41 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/anka/Codes/Automation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.36, platformdirs-4.14.10, cov-7.1.0
+collected 55 items
+
+tests_ai2/test_calc.py .........................................F....... [ 89%]
+......                                                                   [100%]
+
+=================================== FAILURES ===================================
+____ test_total_score_rejects_component_values_outside_spec[0-40.01-0-0-0] _____
+
+att = 0, lab = 40.01, quiz1 = 0, quiz2 = 0, exam = 0
+
+    @pytest.mark.parametrize(
+        ("att", "lab", "quiz1", "quiz2", "exam"),
+        [
+            (-0.01, 0, 0, 0, 0),
+            (10.01, 0, 0, 0, 0),
+            (0, -0.01, 0, 0, 0),
+            (0, 40.01, 0, 0, 0),
+            (0, 0, -0.01, 0, 0),
+            (0, 0, 10.01, 0, 0),
+            (0, 0, 0, -0.01, 0),
+            (0, 0, 0, 10.01, 0),
+            (0, 0, 0, 0, -0.01),
+            (0, 0, 0, 0, 30.01),
+        ],
+    )
+    def test_total_score_rejects_component_values_outside_spec(
+        att, lab, quiz1, quiz2, exam
+    ):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai2/test_calc.py:103: Failed
+=========================== short test summary info ============================
+FAILED tests_ai2/test_calc.py::test_total_score_rejects_component_values_outside_spec[0-40.01-0-0-0]
+========================= 1 failed, 54 passed in 0.19s =========================

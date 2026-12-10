@@ -226,3 +226,91 @@ results/cov-hypothesis.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%
 хамралттайгаар алдааг олоогүй; Hypothesis-ийн хувьд ч зөвхөн спекийн мужид үүсгэсэн 13-р шинж (0-100 муж) ногоон
 хэвээр — лабыг 0-40-д үүсгэж байгаа цагт 41-50 муж хэзээ ч шалгагдахгүй. Алдаа нь зөвхөн нэг талбарыг спекээс
 гадуур гаргасан 15-р шинжид л илэрсэн. Шинж ногоон байгаа нь алдаагүйн баталгаа биш.
+
+## Хэсэг C: LLM — хоёр AI-гийн уралдаан
+
+| | AI1 | AI2 |
+|---|---|---|
+| AI туслах | Claude (Claude Code CLI 2.1.341) | OpenAI Codex (Codex CLI 0.166.0) |
+| Загвар | `claude-sonnet-5-5`, effort medium | `gpt-6-luna`, reasoning effort xhigh |
+| Огноо | 2026-12-10 | 2026-12-10 |
+| Prompt | `prompts/ai1.md` | `prompts/ai2.md` |
+| Тест | `tests_ai1/` | `tests_ai2/` |
+
+Хоёр AI-д үг үсгээр ижил Prompt 1-ийг, `calc.py`-г спецификацитай нь хамт өгсөн. AI тус бүрийг хоосон хавтсанд
+ажиллуулсан тул README, Pynguin/Hypothesis-ийн тестийг хараагүй; команд ажиллуулаагүй, зөвхөн тестийн файлын текст буцаасан.
+Хариуг тэр чигээр нь хадгалаад ажиллуулсан (улаан гаралт: `results/pytest-ai*-raw.txt`).
+
+### Улаан тестийн ангилал
+
+Улаан тест бүрийн алдааны мөр ижил: `E   Failed: DID NOT RAISE <class 'ValueError'>` — AI спекийн дагуу `ValueError`
+хүлээсэн, код өгөөгүй.
+
+| AI | Тест | Дуудлага | Алдааны мөр | Аль нь буруу | Юу хийсэн |
+|---|---|---|---|---|---|
+| AI1 | `test_total_score_above_limit_raises[0.01-lab-40]` | `total_score(att=5, lab=40.01, quiz1=5, quiz2=5, exam=15)` | DID NOT RAISE ValueError | **Код** (спек: лаб 0-40) | `xfail(strict=True)` |
+| AI1 | `test_total_score_above_limit_raises[1-lab-40]` | `total_score(att=5, lab=41, quiz1=5, quiz2=5, exam=15)` | DID NOT RAISE ValueError | **Код** (спек: лаб 0-40) | `xfail(strict=True)` |
+| AI1 | `test_total_score_never_exceeds_100` | `total_score(10, 50, 10, 10, 30)` (110 буцаана) | DID NOT RAISE ValueError | **Код** (спек: лаб 0-40, буцаах утга үргэлж 0-100) | `xfail(strict=True)` |
+| AI2 | `test_total_score_rejects_component_values_outside_spec[0-40.01-0-0-0]` | `total_score(0, 40.01, 0, 0, 0)` | DID NOT RAISE ValueError | **Код** (спек: лаб 0-40) | `xfail(strict=True)` |
+| AI1 (Prompt 2) | `test_letter_grade_nan_raises` | `letter_grade(nan)` ("F" буцаана) | DID NOT RAISE ValueError | **Код** — доорх тайлбарыг үз | `xfail(strict=True)` |
+| AI1 (Prompt 2) | `test_gpa_nan_score_raises` | `gpa([90, nan])` (2.0 буцаана) | DID NOT RAISE ValueError | **Код** — доорх тайлбарыг үз | `xfail(strict=True)` |
+| AI1 (Prompt 2) | `test_scholarship_nan_raises[gpa]`, `[credits]` | `scholarship(nan, 15, False)` (0), `scholarship(3.5, nan, False)` (50) | DID NOT RAISE ValueError | **Код** — доорх тайлбарыг үз | `xfail(strict=True)` |
+| AI1 (Prompt 2) | `test_total_score_nan_raises[att, lab, quiz1, quiz2, exam]` | нэг талбар нь `nan` (nan буцаана) | DID NOT RAISE ValueError | **Код** — доорх тайлбарыг үз | `xfail(strict=True)` |
+
+- **Hallucination (AI-гийн хүлээлт спекийг зөрчсөн):** хоёр AI-д хоёуланд нь 0. Улаан гарсан тест бүрийн хүлээлт
+  спектэй таарч байсан тул нэг ч тестийг засаагүй, хасаагүй, устгаагүй.
+- **Нуугдсан алдаа (лабын дээд зааг):** AI1-ийн 3 тест, AI2-ийн 1 тест барьсан. Бүгдийг `LAB_BUG = pytest.mark.xfail(strict=True, ...)`-ээр
+  тэмдэглэсэн. AI1-ийн `test_total_score_above_limit_raises` нь `field × offset` давхар параметртэй, `lab=140` тохиолдол
+  ногоон гардаг тул зөвхөн унадаг хоёр тохиолдолд `request.applymarker(LAB_BUG)` ашигласан.
+- **NaN-ы 9 тохиолдол (AI1, Prompt 2):** спек NaN-ыг нэрлэж заагаагүй (AI өөрөө docstring-дээ ингэж тэмдэглэсэн).
+  Гэхдээ AI-гийн хүлээлт спекийг ЗӨРЧӨӨГҮЙ: NaN нь 0-100 (0-4, 0+) мужийн алинд ч багтахгүй тул «гадуур бол ValueError»
+  гэсэн заалтад хамаарна; `total_score` NaN буцааж байгаа нь «буцаах утга ҮРГЭЛЖ 0-100» гэснийг үгчлэн зөрчиж байна.
+  Иймд (1) hallucination биш, (2) код спекийг зөрчсөн гэж ангилж, устгалгүй `NAN_GAP = pytest.mark.xfail(strict=True, ...)` болгов.
+  Шалтгаан нь `x < lo or x > hi` хэлбэрийн шалгалт — NaN-тай харьцуулалт бүр `False`. Энэ бол зориуд суулгасан лабын
+  алдаанаас тусдаа, спекийн тодорхойгүй хэсэгт хамаарах асуудал.
+
+### Хэмжүүрээр давталт (хамралт)
+
+Prompt 1-ийн тестүүд хоёр AI-д хоёуланд нь аль хэдийн 100% хамралттай гарсан — `term-missing`-ийн Missing багана ХООСОН.
+Иймд Prompt 2-т хамралтын хүснэгтийг тэр чигээр нь өгч, «дутуу мөр байвал хамар, байхгүй бол одоогийн тестэд ороогүй
+оролтын ангилал, зааг утгыг нөх» гэж хүссэн (нэг давталт).
+
+```
+$ python covpct.py results/cov-ai1-before.json
+results/cov-ai1-before.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%
+$ python covpct.py results/cov-ai1-after.json
+results/cov-ai1-after.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%
+$ python covpct.py results/cov-ai2-before.json
+results/cov-ai2-before.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%
+$ python covpct.py results/cov-ai2-after.json
+results/cov-ai2-after.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%
+```
+
+| | AI1 өмнө | AI1 дараа | AI2 өмнө | AI2 дараа |
+|---|---|---|---|---|
+| Тестийн тоо | 355 | 463 (+108) | 55 | 62 (+7) |
+| Үр дүн | 352 passed, 3 xfailed | 451 passed, 12 xfailed | 54 passed, 1 xfailed | 61 passed, 1 xfailed |
+| Line % | 39/39 = 100.0% | 39/39 = 100.0% | 39/39 = 100.0% | 39/39 = 100.0% |
+| Branch % | 30/30 = 100.0% | 30/30 = 100.0% | 30/30 = 100.0% | 30/30 = 100.0% |
+| Нотолгоо | `results/pytest-ai1-before.txt`, `cov-ai1-before.json` | `results/pytest-ai1-after.txt`, `cov-ai1-after.json` | `results/pytest-ai2-before.txt`, `cov-ai2-before.json` | `results/pytest-ai2-after.txt`, `cov-ai2-after.json` |
+
+Ангиллын өмнөх түүхий (улаан) гаралт: `results/pytest-ai1-raw.txt` (3 failed, 352 passed), `results/pytest-ai2-raw.txt`
+(1 failed, 54 passed), Prompt 2-ын дараа `results/pytest-ai1-raw2.txt` (9 failed, 451 passed, 3 xfailed),
+`results/pytest-ai2-raw2.txt` (61 passed, 1 xfailed).
+
+Ажиглалт: хамралт 100% → 100% тул давталт хэмжүүрийг өсгөөгүй, өсгөх зай ч байгаагүй. Гэсэн хэдий ч AI1-ийн нэмэлт
+тестүүд NaN-ы асуудлыг гаргаж ирсэн — хамралтын тоонд огт харагдахгүй зүйл. AI2 7 тест нэмсэн, шинэ зүйл олоогүй.
+AI1 олон тест бичсэн ч (355-ын 243 нь `itertools.product`-оор үүссэн нэг параметрчилсэн тест) алдааг барьсан нь 3 тест;
+AI2 55 тестээрээ мөн адил алдааг 1 тестээр барьсан — тестийн тоо алдаа олох чадвартай шууд хамааралгүй.
+
+### Асуулт: аль нэг AI нуугдсан алдааг олсон уу?
+
+Тийм, ХОЁУЛАА анхны prompt-оор олсон: AI1 `lab=40.01`, `lab=41`, `total_score(10, 50, 10, 10, 30)` гэсэн 3 тестээр,
+AI2 `lab=40.01` гэсэн 1 тестээр. AI1 бүр тестийн файлын docstring-д «спецификацид лаб 0-40 гэсэн боловч код 50 хүртэл
+зөвшөөрдөг тул ... зарим тест унана» гэж урьдчилан бичсэн.
+
+Яагаад зөвхөн спецификацийг өгсөн үед олох боломжтой вэ: алдаа гэдэг нь код ба спекийн ЗӨРҮҮ. AI-д зөвхөн код өгвөл
+«зөв» гэж юу болохыг мэдэх цорын ганц эх сурвалж нь код өөрөө болж, `lab > 50` гэсэн шалгалтыг зорилготой зан төлөв гэж
+үзээд `lab=50` хүлээн авагдана гэсэн тест бичнэ — Pynguin-ий адил одоогийн зан төлөвийг царцаана. Docstring-д «лаб 0-40»
+гэж бичсэн учраас л AI хүлээгдэх утгыг кодоос биш спекээс авч, хоёрын зөрүүг тест болгож чадсан. Тэмдэглэх зүйл:
+docstring-д «зориудаар суулгасан алдаа бий» гэсэн мөр байгаа нь AI-д зөрүү хайх сэжүүр өгсөн байж болно.

@@ -1,0 +1,129 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/anka/Codes/Automation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.36, platformdirs-4.14.10, cov-7.1.0
+collected 463 items
+
+tests_ai1/test_calc.py ................................................. [ 10%]
+.................................x....x................................. [ 26%]
+........................................................................ [ 41%]
+........................................................................ [ 57%]
+........................................................................ [ 72%]
+.................x                                                       [ 76%]
+tests_ai1/test_calc_more.py ................F.............F............. [ 86%]
+.................FF........................FFFFF................         [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_letter_grade_nan_raises _________________________
+
+    def test_letter_grade_nan_raises():
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_more.py:66: Failed
+__________________________ test_gpa_nan_score_raises ___________________________
+
+    def test_gpa_nan_score_raises():
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_more.py:113: Failed
+_______________________ test_scholarship_nan_raises[gpa] _______________________
+
+gpa_val = nan, credits = 15
+
+    @pytest.mark.parametrize(
+        ("gpa_val", "credits"),
+        [(math.nan, 15), (3.5, math.nan)],
+        ids=["gpa", "credits"],
+    )
+    def test_scholarship_nan_raises(gpa_val, credits):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_more.py:173: Failed
+_____________________ test_scholarship_nan_raises[credits] _____________________
+
+gpa_val = 3.5, credits = nan
+
+    @pytest.mark.parametrize(
+        ("gpa_val", "credits"),
+        [(math.nan, 15), (3.5, math.nan)],
+        ids=["gpa", "credits"],
+    )
+    def test_scholarship_nan_raises(gpa_val, credits):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_more.py:173: Failed
+_______________________ test_total_score_nan_raises[att] _______________________
+
+field = 'att'
+
+    @pytest.mark.parametrize("field", TOTAL_LIMITS)
+    def test_total_score_nan_raises(field):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_more.py:211: Failed
+_______________________ test_total_score_nan_raises[lab] _______________________
+
+field = 'lab'
+
+    @pytest.mark.parametrize("field", TOTAL_LIMITS)
+    def test_total_score_nan_raises(field):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_more.py:211: Failed
+______________________ test_total_score_nan_raises[quiz1] ______________________
+
+field = 'quiz1'
+
+    @pytest.mark.parametrize("field", TOTAL_LIMITS)
+    def test_total_score_nan_raises(field):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_more.py:211: Failed
+______________________ test_total_score_nan_raises[quiz2] ______________________
+
+field = 'quiz2'
+
+    @pytest.mark.parametrize("field", TOTAL_LIMITS)
+    def test_total_score_nan_raises(field):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_more.py:211: Failed
+______________________ test_total_score_nan_raises[exam] _______________________
+
+field = 'exam'
+
+    @pytest.mark.parametrize("field", TOTAL_LIMITS)
+    def test_total_score_nan_raises(field):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_more.py:211: Failed
+=========================== short test summary info ============================
+FAILED tests_ai1/test_calc_more.py::test_letter_grade_nan_raises - Failed: DI...
+FAILED tests_ai1/test_calc_more.py::test_gpa_nan_score_raises - Failed: DID N...
+FAILED tests_ai1/test_calc_more.py::test_scholarship_nan_raises[gpa] - Failed...
+FAILED tests_ai1/test_calc_more.py::test_scholarship_nan_raises[credits] - Fa...
+FAILED tests_ai1/test_calc_more.py::test_total_score_nan_raises[att] - Failed...
+FAILED tests_ai1/test_calc_more.py::test_total_score_nan_raises[lab] - Failed...
+FAILED tests_ai1/test_calc_more.py::test_total_score_nan_raises[quiz1] - Fail...
+FAILED tests_ai1/test_calc_more.py::test_total_score_nan_raises[quiz2] - Fail...
+FAILED tests_ai1/test_calc_more.py::test_total_score_nan_raises[exam] - Faile...
+=================== 9 failed, 451 passed, 3 xfailed in 0.47s ===================
