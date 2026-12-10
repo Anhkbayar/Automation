@@ -1,0 +1,19 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/anka/Codes/Automation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.36, platformdirs-4.14.10, cov-7.1.0
+collected 24 items
+
+tests_pynguin/test_calc.py ........................                      [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Name      Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------
+calc.py      39      2     30      2    94%   53, 55
+-----------------------------------------------------
+TOTAL        39      2     30      2    94%
+Coverage JSON written to file results/cov-pynguin.json
+============================== 24 passed in 0.82s ==============================
